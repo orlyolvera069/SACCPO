@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCPO - Sistema de Administración de Cartera</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Fuente de Google, se ve bien -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-university"></i> SACCPO</h1>
+            <p class="subtitle">Sistema de Administración de Cartera de Clientes y Préstamos Otorgados</p>
+        </header>
+
+        <!-- Navegacion principal -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">
+                <i class="fas fa-home"></i> Inicio
+            </button>
+            <button class="tab-btn" data-tab="clientes">
+                <i class="fas fa-users"></i> Clientes
+            </button>
+            <button class="tab-btn" data-tab="creditos">
+                <i class="fas fa-file-invoice-dollar"></i> Créditos
+            </button>
+            <button class="tab-btn" data-tab="pagos">
+                <i class="fas fa-money-bill-wave"></i> Pagos
+            </button>
+        </nav>
+
+        <!-- Seccion del dashboard -->
+        <section id="dashboard" class="tab-content active">
+            <div class="section-header">
+                <h2>Resumen General</h2>
+            </div>
+
+            <div id="dashboardContent" class="dashboard-grid">
+                <!-- Tarjeta de clientes -->
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #3b82f6;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statClientes">0</h3>
+                        <p>Total Clientes</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #10b981;">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statCreditos">0</h3>
+                        <p>Total Créditos</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f59e0b;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statActivos">0</h3>
+                        <p>Créditos Activos</p>
+                    </div>
+                </div>
+
+                <!-- Estas dos tarjetas las hice mas grandes porque son importantes -->
+                <div class="stat-card stat-card-featured">
+                    <div class="stat-icon-large" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info-large">
+                        <h3 id="statMonto">$0</h3>
+                        <p>Monto Prestado</p>
+                        <span class="stat-subtitle">Total otorgado en créditos</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-card-featured">
+                    <div class="stat-icon-large" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info-large">
+                        <h3 id="statSaldo">$0</h3>
+                        <p>Saldo Pendiente</p>
+                        <span class="stat-subtitle">Por cobrar</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #06b6d4;">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statPorcentaje">0%</h3>
+                        <p>Cobrado</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de proximos pagos -->
+            <div class="dashboard-section">
+                <div class="section-header-inline">
+                    <h3><i class="fas fa-calendar-alt"></i> Próximos Pagos</h3>
+                    <span class="badge badge-info" id="totalProximosPagos">0 pagos próximos</span>
+                </div>
+                <div class="table-container table-proximos-pagos">
+                    <table id="tablaProximosPagos">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Crédito ID</th>
+                                <th>Cuota #</th>
+                                <th>Monto</th>
+                                <th>Fecha Esperada</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyProximosPagos">
+                            <tr>
+                                <td colspan="6" class="loading">Cargando...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seccion de clientes -->
+        <section id="clientes" class="tab-content">
+            <div class="section-header">
+                <h2>Gestión de Clientes</h2>
+                <button class="btn btn-primary" onclick="abrirModalCliente()">
+                    <i class="fas fa-plus"></i> Nuevo Cliente
+                </button>
+            </div>
+
+            <!-- Buscador -->
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="buscarCliente" placeholder="Buscar cliente por nombre, CURP o correo..." onkeyup="buscarClientes()">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaClientes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>CURP</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyClientes">
+                        <tr>
+                            <td colspan="6" class="loading">Cargando clientes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seccion de creditos -->
+        <section id="creditos" class="tab-content">
+            <div class="section-header">
+                <h2>Gestión de Créditos</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="abrirModalSimulador()">
+                        <i class="fas fa-calculator"></i> Simulador
+                    </button>
+                    <button class="btn btn-primary" onclick="abrirModalCredito()">
+                        <i class="fas fa-plus"></i> Nuevo Crédito
+                    </button>
+                </div>
+            </div>
+
+            <!-- Buscador -->
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="buscarCreditoEnLista" placeholder="Buscar crédito por ID, cliente, monto o estado..." onkeyup="buscarCreditos()">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaCreditos">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Monto</th>
+                            <th>Plazo</th>
+                            <th>Tasa</th>
+                            <th>Cuota Mensual</th>
+                            <th>Saldo Pendiente</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyCreditos">
+                        <tr>
+                            <td colspan="9" class="loading">Cargando créditos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seccion de pagos -->
+        <section id="pagos" class="tab-content">
+            <div class="section-header">
+                <h2>Registro de Pagos</h2>
+            </div>
+
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="buscarCredito" placeholder="Buscar crédito por ID o nombre de cliente..." onkeyup="buscarCreditosActivos()">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="tablaPagos">
+                    <thead>
+                        <tr>
+                            <th>ID Crédito</th>
+                            <th>Cliente</th>
+                            <th>Monto Original</th>
+                            <th>Saldo Pendiente</th>
+                            <th>Capital Pendiente</th>
+                            <th>Cuota Mensual</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPagos">
+                        <tr>
+                            <td colspan="7" class="loading">Busque un crédito activo para registrar pagos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para agregar/editar cliente -->
+    <div id="modalCliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="tituloModalCliente">Nuevo Cliente</h3>
+                <span class="close" onclick="cerrarModalCliente()">&times;</span>
+            </div>
+            <form id="formCliente" onsubmit="guardarCliente(event)">
+                <div class="form-group">
+                    <label for="nombre">Nombre Completo *</label>
+                    <input type="text" id="nombre" name="nombre" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="curp">CURP *</label>
+                    <input type="text" id="curp" name="curp" required pattern="[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[0-9A-Z][0-9]" placeholder="ABCD123456HABCDE01">
+                </div>
+                <div class="form-group">
+                    <label for="correo">Correo Electrónico *</label>
+                    <input type="email" id="correo" name="correo" required>
+                </div>
+                <div class="form-group">
+                    <label for="telefono">Teléfono *</label>
+                    <input type="tel" id="telefono" name="telefono" required>
+                </div>
+                <input type="hidden" id="clienteId" name="clienteId">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModalCliente()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para crear credito -->
+    <div id="modalCredito" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Nuevo Crédito</h3>
+                <span class="close" onclick="cerrarModalCredito()">&times;</span>
+            </div>
+            <form id="formCredito" onsubmit="guardarCredito(event)">
+                <div class="form-group">
+                    <label for="clienteSelect">Cliente *</label>
+                    <select id="clienteSelect" name="cliente_id" required>
+                        <option value="">Seleccione un cliente...</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="monto">Monto del Préstamo *</label>
+                        <input type="number" id="monto" name="monto" required min="1" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="plazo">Plazo (meses) *</label>
+                        <select id="plazo" name="plazo" required onchange="actualizarTasa()">
+                            <option value="">Seleccione...</option>
+                            <option value="3">3 meses (8% anual)</option>
+                            <option value="6">6 meses (6% anual)</option>
+                            <option value="12">12 meses (4% anual)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tasaDisplay">Tasa de Interés Anual</label>
+                    <input type="text" id="tasaDisplay" readonly value="Seleccione un plazo">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModalCredito()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Crédito</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para mostrar tabla de amortizacion -->
+    <div id="modalAmortizacion" class="modal">
+        <div class="modal-content modal-extra-large">
+            <div class="modal-header">
+                <h3>Tabla de Amortización</h3>
+                <span class="close" onclick="cerrarModalAmortizacion()">&times;</span>
+            </div>
+            <div id="contenidoAmortizacion" class="table-container">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para registrar pago -->
+    <div id="modalPago" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Registrar Pago</h3>
+                <span class="close" onclick="cerrarModalPago()">&times;</span>
+            </div>
+            <form id="formPago" onsubmit="registrarPago(event)">
+                <div class="info-box">
+                    <p><strong>Cliente:</strong> <span id="infoCliente"></span></p>
+                    <p><strong>Saldo Pendiente:</strong> $<span id="infoSaldo"></span></p>
+                    <p><strong>Capital Pendiente:</strong> $<span id="infoCapital"></span></p>
+                    <p><strong>Cuota Mensual:</strong> $<span id="infoCuota"></span></p>
+                </div>
+                <div class="form-group">
+                    <label for="tipoPago">Tipo de Pago *</label>
+                    <select id="tipoPago" name="tipo_pago" required onchange="actualizarMontoPago()">
+                        <option value="CUOTA">Pago de Cuota</option>
+                        <option value="LIQUIDACION">Liquidación Anticipada</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="montoPago">Monto a Pagar *</label>
+                    <input type="number" id="montoPago" name="monto_pagado" required min="0.01" step="0.01">
+                </div>
+                <input type="hidden" id="creditoIdPago" name="credito_id">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModalPago()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Registrar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para ver historial de pagos -->
+    <div id="modalHistorial" class="modal">
+        <div class="modal-content modal-extra-large">
+            <div class="modal-header">
+                <h3>Historial de Pagos</h3>
+                <span class="close" onclick="cerrarModalHistorial()">&times;</span>
+            </div>
+            <div id="contenidoHistorial" class="table-container" style="padding: 20px;">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver resumen del cliente -->
+    <div id="modalResumenCliente" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Resumen del Cliente</h3>
+                <span class="close" onclick="cerrarModalResumenCliente()">&times;</span>
+            </div>
+            <div id="contenidoResumenCliente" style="padding: 20px;">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal del simulador -->
+    <div id="modalSimulador" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Simulador de Crédito</h3>
+                <span class="close" onclick="cerrarModalSimulador()">&times;</span>
+            </div>
+            <form id="formSimulador" onsubmit="simularCredito(event)">
+                <div class="form-group">
+                    <label for="simMonto">Monto del Préstamo *</label>
+                    <input type="number" id="simMonto" name="monto" required min="1" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="simPlazo">Plazo (meses) *</label>
+                    <select id="simPlazo" name="plazo" required>
+                        <option value="">Seleccione...</option>
+                        <option value="3">3 meses (8% anual)</option>
+                        <option value="6">6 meses (6% anual)</option>
+                        <option value="12">12 meses (4% anual)</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModalSimulador()">Cerrar</button>
+                    <button type="submit" class="btn btn-primary">Simular</button>
+                </div>
+            </form>
+            <div id="resultadoSimulador" style="padding: 20px; display: none;">
+                <!-- Aqui se muestran los resultados -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificaciones toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
